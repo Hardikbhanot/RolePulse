@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+backend/.env*
+
+# Personal resumes / exported files
+*.pdf
+*.docx
+backend/exports/
+
+# Build & runtime artifacts
+backend/target/
+frontend/node_modules/
+frontend/dist/
+playwright-worker/node_modules/
+playwright-worker/.pw-profiles/
+*.log
+.DS_Store

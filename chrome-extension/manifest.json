@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "RolePulse — Autofill & LinkedIn Gmail Drafts",
+  "version": "1.0.0",
+  "description": "Passively scans LinkedIn feed hiring posts to draft natural Gmail replies + PDF attachments, and smart-fills job forms from your RolePulse workspace.",
+  "permissions": ["activeTab", "scripting", "storage", "identity"],
+  "host_permissions": [
+    "http://localhost:8080/*",
+    "http://127.0.0.1:8080/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://gmail.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["linkedin-feed.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "oauth2": {
+    "client_id": "REPLACE_WITH_GOOGLE_CLOUD_OAUTH_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/gmail.compose"]
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "RolePulse"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "applypilot-playwright-worker",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Safe human-in-the-loop Playwright assisted-review opener (isolated per job portal)",
+  "scripts": {
+    "assist": "node assist-apply.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  }
+}

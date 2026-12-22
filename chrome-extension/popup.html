@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ApplyPilot AI</title>
+    <style>
+      body {
+        margin: 0;
+        width: 410px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0b101b;
+        color: #e8eef8;
+        padding: 14px;
+      }
+      h2 { margin: 0 0 3px; font-size: 15.5px; }
+      .sub { font-size: 11.5px; color: #94a3b8; margin: 0 0 10px; }
+      .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+      .tab {
+        flex: 1;
+        border: 1px solid #27344d;
+        background: #121a2a;
+        color: #94a3b8;
+        padding: 7px 6px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tab.active { background: rgba(59, 130, 246, 0.2); border-color: #3b82f6; color: #e8eef8; }
+      .row { display: flex; gap: 8px; margin-bottom: 9px; }
+      button.action {
+        flex: 1;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        color: #fff;
+        background: #3b82f6;
+      }
+      button.green { background: #059669; }
+      button.secondary { background: #182236; border: 1px solid #27344d; color: #e8eef8; }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .status {
+        font-size: 11.5px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #121a2a;
+        border: 1px solid #27344d;
+        margin-bottom: 10px;
+        word-break: break-word;
+      }
+      .list { max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+      .item {
+        font-size: 12px;
+        background: #121a2a;
+        border: 1px solid #27344d;
+        border-radius: 8px;
+        padding: 9px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        margin-right: 5px;
+      }
+      .FILLED_PROFILE { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+      .FILLED_AI { background: rgba(139,92,246,0.25); color: #c4b5fd; }
+      .NEEDS_USER_INPUT { background: rgba(245,158,11,0.2); color: #fcd34d; }
+      .FILE_MANUAL_PDF { background: rgba(59,130,246,0.2); color: #93c5fd; }
+      label { display: block; font-size: 11px; color: #94a3b8; margin: 6px 0 3px; font-weight: 600; }
+      input[type="text"], input[type="password"], textarea {
+        width: 100%;
+        box-sizing: border-box;
+        background: #182236;
+        border: 1px solid #27344d;
+        color: #e8eef8;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 11.5px;
+        font-family: inherit;
+      }
+      textarea { min-height: 75px; resize: vertical; }
+      .panel { display: none; }
+      .panel.active { display: block; }
+    </style>
+  </head>
+  <body>
+    <h2>RolePulse</h2>
+    <p class="sub">Form Autofill + Passive LinkedIn Feed → Gmail Drafts (Review before send)</p>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="autofill">Form Autofill</button>
+      <button class="tab" data-tab="linkedin">LinkedIn Drafts (<span id="draftCount">0</span>)</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- Tab 1: Smart Form Autofill -->
+    <div id="panel-autofill" class="panel active">
+      <div class="row">
+        <button id="scanBtn" class="action">Scan UI &amp; Autofill</button>
+        <button id="logBtn" class="action green">Log as Applied</button>
+      </div>
+      <div id="pdfRow" class="row" style="display: none;">
+        <button id="pdfBtn" class="action secondary">Download Tailored Resume PDF</button>
+      </div>
+      <div id="status" class="status">Open any job application form and click "Scan UI &amp; Autofill".</div>
+      <div id="results" class="list"></div>
+    </div>
+
+    <!-- Tab 2: LinkedIn Feed -> Gmail Drafts -->
+    <div id="panel-linkedin" class="panel">
+      <div class="row">
+        <button id="scanFeedBtn" class="action">Scan Visible LinkedIn Feed</button>
+        <button id="clearDraftsBtn" class="action secondary">Clear Drafts</button>
+      </div>
+      <div id="liStatus" class="status">
+        Scroll your LinkedIn feed normally — posts with hiring emails are queued here automatically.
+      </div>
+      <div id="draftList" class="list"></div>
+    </div>
+
+    <!-- Tab 3: Settings -->
+    <div id="panel-settings" class="panel">
+      <div class="item">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#e8eef8;">
+          <input type="checkbox" id="passiveScanToggle" />
+          Passive LinkedIn Feed Observer (scans while you scroll)
+        </label>
+
+        <label>RolePulse Account Sign In (for multi-user workspace sync)</label>
+        <input type="text" id="loginEmailInput" placeholder="your@email.com" />
+        <input type="password" id="loginPassInput" placeholder="Password" style="margin-top:6px;" />
+        <div class="row" style="margin-top: 6px;">
+          <button id="extLoginBtn" class="action">Sign In to Extension</button>
+        </div>
+        <div id="extAuthStatus" class="sub" style="margin-bottom: 8px;"></div>
+
+        <label>RolePulse Backend API URL</label>
+        <input type="text" id="backendUrlInput" placeholder="http://localhost:8080/api" />
+
+        <label>Optional Direct Gemini API Key (only needed if backend is offline)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+
+        <div class="row" style="margin-top: 10px;">
+          <button id="saveSettingsBtn" class="action green">Save Settings</button>
+        </div>
+        <div id="settingsStatus" class="sub" style="margin-top: 6px;"></div>
+        <div class="sub" style="margin-top: 8px;">
+          <strong>Gmail Drafts OAuth:</strong> Put your Google Cloud OAuth <code>client_id</code> in
+          <code>chrome-extension/manifest.json</code> (Consent screen in Testing mode with your Gmail added as Test User).
+        </div>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
